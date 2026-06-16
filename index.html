@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P-Series Guild Portal</title>
+    <style>
+        /* ==========================================================================
+           1. CYBERPUNK GAMING THEME DESIGN SYSTEM
+           ========================================================================== */
+        :root {
+            --neon-blue: #00f2fe;
+            --neon-cyan: #4facfe;
+            --matrix-glow: #00ffcc;
+            --bg-dark-space: #05070c;
+            --panel-glass: rgba(14, 18, 30, 0.9);
+            --border-neon: rgba(0, 242, 254, 0.2);
+            --text-main: #ffffff;
+            --text-secondary: #707b93;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark-space);
+            background-image: radial-gradient(circle at 50% 50%, #131726, #05070c);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Ambient Cyber Grid Backing */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(rgba(0, 242, 254, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 254, 0.02) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.3;
+            transform: perspective(500px) rotateX(60deg);
+            pointer-events: none;
+        }
+
+        /* ==========================================================================
+           2. CENTRAL OPERATIONS FRAME (MONOLITH)
+           ========================================================================== */
+        .guild-monolith {
+            position: relative;
+            z-index: 10;
+            width: 92%;
+            max-width: 440px;
+            background: var(--panel-glass);
+            border: 1px solid var(--border-neon);
+            border-radius: 24px;
+            padding: 45px 35px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 242, 254, 0.15);
+            backdrop-filter: blur(20px);
+        }
+
+        .portal-view {
+            display: none;
+            animation: viewSpawn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .portal-view.active-view {
+            display: block;
+        }
+
+        @keyframes viewSpawn {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-block {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header-tag {
+            font-size: 0.75rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: var(--matrix-glow);
+            margin-bottom: 8px;
+        }
+
+        .header-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ==========================================================================
+           3. FORM INPUT MATRIX & COMPONENTS
+           ========================================================================== */
+        .input-group {
+            margin-bottom: 22px;
+        }
+
+        .cyber-input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .cyber-input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+        }
+
+        /* Multi-Slot PIN Inputs Grid */
+        .pin-input-grid {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .pin-cell {
+            width: 55px;
+            height: 55px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: var(--matrix-glow);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .pin-cell.filled {
+            border-color: var(--matrix-glow);
+            box-shadow: 0 0 12px rgba(0, 255, 204, 0.2);
+            background: rgba(0, 255, 204, 0.02);
+        }
+
+        /* Interactive Dynamic Info Box */
+        .info-panel-box {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            border-left: 4px solid var(--neon-cyan);
+            text-align: center;
+        }
+
+        .countdown-ticker {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--neon-blue);
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+
+        /* Guideline Card inside Dashboard */
+        .guideline-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        .guideline-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: var(--matrix-glow);
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .guideline-item {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            padding-left: 12px;
+            position: relative;
+            line-height: 1.4;
+        }
+
+        .guideline-item::before {
+            content: '▪';
+            position: absolute;
+            left: 0;
+            color: var(--neon-cyan);
+        }
+
+        /* ==========================================================================
+           4. SYSTEM EXECUTIVE BUTTONS
+           ========================================================================== */
+        .prime-action-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #020407;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan));
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .prime-action-btn:hover {
+            transform: scale(1.01);
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.45);
+        }
+
+        .abort-footer {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .abort-trigger {
+            color: var(--neon-blue);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .launch-log-text {
+            display: none;
+            margin-top: 20px;
+            color: var(--neon-blue);
+            font-weight: 800;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="guild-monolith">
+        
+        <div class="portal-view active-view" id="stepRegister">
+            <div class="header-block">
+                <div class="header-tag">P-Series Esports</div>
+                <h2 class="header-title">Guild Registration</h2>
+            </div>
+            <form onsubmit="event.preventDefault(); PortalEngine.handleRegistration();">
+                <div class="input-group">
+                    <input type="text" class="cyber-input" placeholder="Enter Player Nickname" required id="regUser" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <input type="tel" class="cyber-input" placeholder="Enter Contact Mobile Number" required id="regPhone" pattern="[0-9]{10}" title="Please enter a valid 10-digit phone number" autocomplete="off">
+                </div>
+                <button type="submit" class="prime-action-btn">Request Access Token</button>
+            </form>
+        </div>
+
+        <div class="portal-view" id="stepChallenge">
+            <div class="header-block">
+                <div class="header-tag">P-Series Esports</div>
+                <h2 class="header-title">Token Authorization</h2>
+            </div>
+            
+            <div class="info-panel-box">
+                Secure access key requested.
+                <div class="countdown-ticker" id="timerFeedbackText">Intro OTP: Processing...</div>
+            </div>
+
+            <form onsubmit="event.preventDefault(); PortalEngine.verifySecurityToken();">
+                <div class="pin-input-grid">
+                    <input type="text" class="pin-cell" maxlength="1" disabled id="p1">
+                    <input type="text" class="pin-cell" maxlength="1" disabled id="p2">
+                    <input type="text" class="pin-cell" maxlength="1" disabled id="p3">
+                    <input type="text" class="pin-cell" maxlength="1" disabled id="p4">
+                </div>
+                
+                <button type="submit" class="prime-action-btn">Verify Security Token</button>
+            </form>
+
+            <div class="abort-footer">
+                Entered incorrect parameters? <span class="abort-trigger" onclick="PortalEngine.abortAndReset()">Cancel & Fix</span>
+            </div>
+        </div>
+
+        <div class="portal-view" id="stepDashboard">
+            <div class="header-block">
+                <div class="header-tag">P-Series Esports</div>
+                <h2 class="header-title" id="welcomeUserDashboard">Guild Terminal</h2>
+            </div>
+            
+            <button class="prime-action-btn" onclick="PortalEngine.launchGameProtocol()">Launch Practice Match</button>
+            
+            <div class="launch-log-text" id="launcherStatus">Initializing System URI...</div>
+
+            <div class="guideline-card">
+                <div class="guideline-title">Practice Match Rules</div>
+                <div class="guideline-item">Play 3 consecutive Clash Squad (CS) matches to test team pacing.</div>
+                <div class="guideline-item">Focus on clean communication and focus fires during close combat.</div>
+                <div class="guideline-item">Maintain tactical high grounds in all competitive map rounds.</div>
+            </div>
+
+            <div class="abort-footer">
+                <span class="abort-trigger" onclick="PortalEngine.abortAndReset()">Disconnect Terminal</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const PortalEngine = {
+            Runtime: {
+                targetAppUri: "freefire://",
+                storeFallback: "https://play.google.com/store/apps/details?id=com.dts.freefireth",
+                computedToken: "",
+                clockTimer: null,
+                countdownValue: 5
+            },
+
+            switchPanel: function(panelId) {
+                if(this.Runtime.clockTimer) clearInterval(this.Runtime.clockTimer);
+
+                document.querySelectorAll('.portal-view').forEach(p => p.classList.remove('active-view'));
+                const target = document.getElementById(panelId);
+                if(target) target.classList.add('active-view');
+
+                if(panelId === 'stepChallenge') {
+                    this.startLiveCountdownLoop();
+                }
+            },
+
+            handleRegistration: function() {
+                const user = document.getElementById('regUser').value.trim();
+                const phone = document.getElementById('regPhone').value.trim();
+                
+                if(!user || !phone) return;
+
+                document.getElementById('welcomeUserDashboard').innerText = `Pilot: ${user}`;
+                this.switchPanel('stepChallenge');
+            },
+
+            // 5,4,3,2,1 लाइव काउंटडाउन स्क्रिप्ट जो टाइमर खत्म होने पर रैंडम कोड जनरेट करती है
+            startLiveCountdownLoop: function() {
+                this.Runtime.countdownValue = 5;
+                const feedbackText = document.getElementById('timerFeedbackText');
+                feedbackText.innerText = `It will be automatically filled in ${this.Runtime.countdownValue} seconds.`;
+
+                // Clear slots safely
+                ['p1', 'p2', 'p3', 'p4'].forEach(id => {
+                    const el = document.getElementById(id);
+                    el.value = "";
+                    el.classList.remove('filled');
+                });
+
+                // JavaScript Interval Loop Clock Tracker
+                this.Runtime.clockTimer = setInterval(() => {
+                    this.Runtime.countdownValue--;
+                    
+                    if(this.Runtime.countdownValue > 0) {
+                        feedbackText.innerText = `It will be automatically filled in ${this.Runtime.countdownValue} seconds.`;
+                    } else {
+                        clearInterval(this.Runtime.clockTimer);
+                        feedbackText.innerText = "Token Key Populated!";
+                        this.autoFillRandomToken();
+                    }
+                }, 1000);
+            },
+
+            // जेनरेटेड टोकन को स्ट्रिंग एरे में तोड़कर बॉक्सेस में ऑटो-फिल करने का लॉजिक
+            autoFillRandomToken: function() {
+                // हर बार एक पूरी तरह से अलग और रैंडम 4-अंकीय कोड जनरेट होगा
+                const freshToken = Math.floor(1000 + Math.random() * 9000).toString();
+                this.Runtime.computedToken = freshToken;
+
+                const tokenCharacters = freshToken.split('');
+                ['p1', 'p2', 'p3', 'p4'].forEach((id, index) => {
+                    const cell = document.getElementById(id);
+                    cell.value = tokenCharacters[index];
+                    cell.classList.add('filled');
+                });
+            },
+
+            verifySecurityToken: function() {
+                const checkValue = document.getElementById('p1').value;
+                if(!checkValue) {
+                    alert("Authorization Error: Please wait for the auto-fill sequence to complete.");
+                    return;
+                }
+                // Once token fields are verified, transition to dashboard view
+                this.switchPanel('stepDashboard');
+            },
+
+            abortAndReset: function() {
+                if(this.Runtime.clockTimer) clearInterval(this.Runtime.clockTimer);
+                this.switchPanel('stepRegister');
+            },
+
+            // मोबाइल डीप-लिंकिंग और प्ले स्टोर फॉलबैक मैकेनिज्म (Intent Handler)
+            launchGameProtocol: function() {
+                const logger = document.getElementById('launcherStatus');
+                if(logger) logger.style.display = 'block';
+
+                const timestampMarker = Date.now();
+
+                // 1. डिवाइस में ऐप को इनवोक (Invoke) करने का प्रयास
+                window.location.href = this.Runtime.targetAppUri;
+
+                // 2. टाइमर इवैल्यूएशन: अगर 1.5 सेकंड में ऐप नहीं खुला, तो सीधे प्ले स्टोर लिंक एक्टिव करें
+                setTimeout(() => {
+                    if (Date.now() - timestampMarker < 2000) {
+                        window.location.href = this.Runtime.storeFallback;
+                    } else {
+                        if(logger) logger.style.display = 'none';
+                    }
+                }, 1500);
+            }
+        };
+    </script>
+</body>
+</html>
